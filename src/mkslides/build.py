@@ -4,6 +4,7 @@ from pathlib import Path
 from omegaconf import DictConfig
 
 from mkslides.markupgenerator import MarkupGenerator
+from mkslides.staticassetsprocessor import StaticAssetsProcessor
 
 logger = logging.getLogger(__name__)
 
@@ -17,3 +18,6 @@ def build(
     markup_generator = MarkupGenerator(config, output_path, strict)
     markup_generator.create_or_clear_output_directory()
     markup_generator.process_markdown(input_path)
+
+    static_assets_processor = StaticAssetsProcessor(config.staticAssets, output_path, strict)
+    static_assets_processor.process()

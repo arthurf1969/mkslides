@@ -22,6 +22,9 @@ FRONTMATTER_ALLOWED_KEYS = ["slides", "revealjs", "plugins"]
 class StaticAsset:
     src: str
     dest: str
+    files: list[str] = field(
+        default_factory=lambda: ["*"],
+    )
 
 @dataclass
 class Index:
