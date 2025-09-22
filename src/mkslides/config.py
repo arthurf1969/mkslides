@@ -19,6 +19,11 @@ FRONTMATTER_ALLOWED_KEYS = ["slides", "revealjs", "plugins"]
 
 
 @dataclass
+class StaticAsset:
+    src: str
+    dest: str
+
+@dataclass
 class Index:
     favicon: Optional[str] = None
     template: Optional[str] = None
@@ -56,6 +61,7 @@ class Internal:
 class Config:
     index: Index = field(default_factory=Index)
     slides: Slides = field(default_factory=Slides)
+    staticAssets: list[StaticAsset]|None = field(default_factory=list)
     revealjs: dict[str, Any] = field(
         default_factory=lambda: {
             "history": True,  # Necessary for back/forward buttons and livereload
@@ -111,7 +117,6 @@ def validate(config: DictConfig) -> None:
         and config.slides.theme not in REVEALJS_THEMES_LIST
     ):
         Path(config.slides.theme).resolve(strict=True)
-
 
 def get_config(config_file: Path | None = None) -> DictConfig:
     config = OmegaConf.structured(Config)
