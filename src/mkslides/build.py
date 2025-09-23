@@ -19,5 +19,11 @@ def build(
     markup_generator.create_or_clear_output_directory()
     markup_generator.process_markdown(input_path)
 
-    static_assets_processor = StaticAssetsProcessor(config.staticAssets, output_path, strict)
-    static_assets_processor.process()
+    if not config.internal.config_path.is_file():
+        raise ValueError(
+            f"Configuration file path '{config.internal.config_path}' is not a file.",
+        )
+    
+    in_path = config.internal.config_path.parent
+    static_assets_processor = StaticAssetsProcessor(in_path, output_path, strict)
+    static_assets_processor.process(config.staticAssets)

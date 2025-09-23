@@ -1,5 +1,6 @@
 import logging
 from pathlib import Path
+import shutil
 
 from mkslides.config import StaticAsset
 
@@ -9,25 +10,42 @@ logger = logging.getLogger(__name__)
 class StaticAssetsProcessor:
     def __init__(
         self,
-        static_assets: list[StaticAsset],
-        output_path: Path,
+        in_path: Path,
+        out_path: Path,
         strict: bool,
     ) -> None:
-        self.__static_assets = static_assets
-        self.output_path = output_path
+        self.in_path = in_path.resolve(strict=False)
+        self.out_path = out_path.resolve(strict=False)
         self.strict = strict
 
 
-    def process(self) -> None:
-        for asset in self.__static_assets:
+    def process(self, static_assets: list[StaticAsset]) -> None:
+        for asset in static_assets:
             self.__copy_static_assets(asset)    
 
     def __copy_static_assets(
         self,
         static_assets: StaticAsset,
     ) -> None:
-        logger.info(f"Processing static asset: {static_assets}")
-        pass
+        out_path = self.out_path.joinpath(static_assets.dest).resolve(strict=False)
+        in_path = self.in_path.joinpath(static_assets.src).resolve(strict=False)
+
+        logger.info(f"Processing static asset: {static_assets} - from {in_path} to {out_path}")
+
+        for cur_dir, dirs, files in in_path.walk(top_down=True, on_error=None, follow_symlinks=False):
+            for file in files:
+                src_file_path = Path(cur_dir).joinpath(file)
+                dest_file_path = out_path.joinpath(file)
+                # logger.info(f"Copying static asset file from {src_file_path} to {dest_file_path}")
+                dest_file_path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(src_file_path, dest_file_path)
+
+        # shutil.copytree(in_path, out_path, dirs_exist_ok=True)
+        # shutil.copyfile(in_path, out_path)
+        #out_path.parent.mkdir(parents=True, exist_ok=True)
+
+        # logger.info(f"Processing static asset: {static_assets} - from {in_path} to {out_path}")
+        # logger.info(f"Current dir: {cur_walk[0]}, dirs: {cur_walk[1]}, files: {cur_walk[2]}")
         # for asset in static_assets:
         #     src = asset.src
         #     dest = asset.dest if asset.dest else ""
