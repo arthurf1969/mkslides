@@ -23,7 +23,7 @@ def build(
         raise ValueError(
             f"Configuration file path '{config.internal.config_path}' is not a file.",
         )
-    
+
     in_path = config.internal.config_path.parent
     static_assets_processor = StaticAssetsProcessor(in_path, output_path, strict)
     static_assets_processor.process(config.staticAssets)

@@ -14,9 +14,9 @@ class StaticAssetsProcessor:
         out_path: Path,
         strict: bool,
     ) -> None:
-        self.in_path = in_path.resolve(strict=False)
-        self.out_path = out_path.resolve(strict=False)
-        self.strict = strict
+        self.__in_path = in_path.resolve(strict=False)
+        self.__out_path = out_path.resolve(strict=False)
+        self.__strict = strict
 
 
     def process(self, static_assets: list[StaticAsset]) -> None:
@@ -27,13 +27,13 @@ class StaticAssetsProcessor:
         self,
         static_assets: StaticAsset,
     ) -> None:
-        out_path = self.out_path.joinpath(static_assets.dest).resolve(strict=False)
-        in_path = self.in_path.joinpath(static_assets.src).resolve(strict=False)
+        out_path = self.__out_path.joinpath(static_assets.dest).resolve(strict=False)
+        in_path = self.__in_path.joinpath(static_assets.src).resolve(strict=False)
 
         logger.info("Processing static asset(s) - {recursive}copying from {in_path} to {out_path}".format(
             recursive="recursively " if static_assets.recursive else "",
-            in_path=in_path,
-            out_path=out_path,
+            in_path=in_path[len(self.__in_path):] if in_path.is_relative_to(self.__in_path) else in_path,
+            out_path=out_path[len(self.__in_path):] if out_path.is_relative_to(self.__in_path) else out_path,
         ))
 
         for cur_dir, dirs, files in in_path.walk(top_down=True, on_error=None, follow_symlinks=False):
