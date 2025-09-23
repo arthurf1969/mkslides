@@ -32,17 +32,23 @@ class StaticAssetsProcessor:
 
         logger.info("Processing static asset(s) - {recursive}copying from {in_path} to {out_path}".format(
             recursive="recursively " if static_assets.recursive else "",
-            in_path=in_path[len(self.__in_path):] if in_path.is_relative_to(self.__in_path) else in_path,
-            out_path=out_path[len(self.__in_path):] if out_path.is_relative_to(self.__in_path) else out_path,
+            in_path=str(in_path)[len(str(self.__in_path)):] if in_path.is_relative_to(self.__in_path) else in_path,
+            out_path=str(out_path)[len(str(self.__in_path)):] if out_path.is_relative_to(self.__in_path) else out_path,
         ))
 
-        for cur_dir, dirs, files in in_path.walk(top_down=True, on_error=None, follow_symlinks=False):
-            for file in files:
-                src_file_path = Path(cur_dir).joinpath(file)
-                dest_file_path = out_path.joinpath(file)
-                # logger.info(f"Copying static asset file from {src_file_path} to {dest_file_path}")
-                dest_file_path.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy(src_file_path, dest_file_path)
+        shutil.copytree(in_path, out_path, dirs_exist_ok=True)
+        # , symlinks=False, ignore_dangling_symlinks=True
+        # ignore=None, copy_function=copy2, 
+        # for cur_dir, dirs, files in in_path.walk(top_down=True, on_error=None, follow_symlinks=False):
+        #     for file in files:
+        #         logger.info(f"Copying static asset file {file}")
+        #         src_file_path = Path(cur_dir).joinpath(file)
+        #         dest_file_path = out_path.joinpath(file)
+        #         logger.info("Copying static asset file:")
+        #         logger.info(f"   from: {src_file_path}")
+        #         logger.info(f"   to: {dest_file_path}")
+        #         dest_file_path.parent.mkdir(parents=True, exist_ok=True)
+        #         shutil.copy(src_file_path, dest_file_path)
 
         # shutil.copytree(in_path, out_path, dirs_exist_ok=True)
         # shutil.copyfile(in_path, out_path)
