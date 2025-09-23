@@ -30,7 +30,11 @@ class StaticAssetsProcessor:
         out_path = self.out_path.joinpath(static_assets.dest).resolve(strict=False)
         in_path = self.in_path.joinpath(static_assets.src).resolve(strict=False)
 
-        logger.info(f"Processing static asset: {static_assets} - from {in_path} to {out_path}")
+        logger.info("Processing static asset(s) - {recursive}copying from {in_path} to {out_path}".format(
+            recursive="recursively " if static_assets.recursive else "",
+            in_path=in_path,
+            out_path=out_path,
+        ))
 
         for cur_dir, dirs, files in in_path.walk(top_down=True, on_error=None, follow_symlinks=False):
             for file in files:
